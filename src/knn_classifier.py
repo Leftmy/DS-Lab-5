@@ -17,7 +17,7 @@ def read_csv(file_path: str) -> pd.DataFrame:
     pd.DataFrame: Loaded data.
     """
 
-    return data
+    return pd.read_csv(file_path)
 
 
 def train_knn_classifier(X: np.array, y: np.array, k: int) -> KNeighborsClassifier:
@@ -33,7 +33,12 @@ def train_knn_classifier(X: np.array, y: np.array, k: int) -> KNeighborsClassifi
     KNeighborsClassifier: Trained K-NN model.
     """
 
-    return model
+    if k < 1:
+        raise ValueError("k must be a positive integer")
+    if k > len(X):
+        raise ValueError("k cannot be greater than the number of training samples")
+    model = KNeighborsClassifier(n_neighbors=k)
+    return model.fit(X, y)
 
 
 def evaluate_model(y_true: np.array, y_pred: np.array) -> dict:
@@ -48,7 +53,12 @@ def evaluate_model(y_true: np.array, y_pred: np.array) -> dict:
     dict: Evaluation metrics (accuracy, precision, recall, F1-score).
     """
 
-    return {"Accuracy": accuracy, "Precision": precision, "Recall": recall, "F1-Score": f1}
+    return {
+        "Accuracy": accuracy_score(y_true, y_pred),
+        "Precision": precision_score(y_true, y_pred, zero_division=0),
+        "Recall": recall_score(y_true, y_pred, zero_division=0),
+        "F1-Score": f1_score(y_true, y_pred, zero_division=0),
+    }
 
 
 def visualize_decision_boundary(X: np.array, y: np.array, model: KNeighborsClassifier) -> None:
@@ -60,6 +70,8 @@ def visualize_decision_boundary(X: np.array, y: np.array, model: KNeighborsClass
     y (np.array): Target vector.
     model (KNeighborsClassifier): Trained K-NN model.
     """
+    X = np.asarray(X)
+    y = np.asarray(y)
     x_min, x_max = X[:, 0].min() - 1, X[:, 0].max() + 1
     y_min, y_max = X[:, 1].min() - 1, X[:, 1].max() + 1
     xx, yy = np.meshgrid(np.arange(x_min, x_max, 0.1), np.arange(y_min, y_max, 0.1))
@@ -77,7 +89,9 @@ def visualize_decision_boundary(X: np.array, y: np.array, model: KNeighborsClass
 
 if __name__ == "__main__":
     # Step 1: Generate synthetic dataset
-    file_path = "../data.csv"
+    from pathlib import Path
+
+    file_path = Path(__file__).resolve().parents[1] / "data.csv"
 
     # Step 2: Read the dataset
     data = read_csv(file_path)
